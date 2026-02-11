@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Image Based Testimonial</title>
+
+<style>
+@page{ size:A4; margin:0; }
+
+body{
+    font-family: Yu Gothic UI Semibold, Yu Gothic UI Semibold;
+    background:#eaeaea;
+    padding:20px;
+}
+
+/* ===== FORM ===== */
+.form{
+    width:360px;
+    background:#fff;
+    padding:15px;
+    margin:auto;
+    border-radius:6px;
+}
+input,button,select{
+    width:100%;
+    padding:8px;
+    margin:6px 0;
+    font-size:15px;
+}
+button{ cursor:pointer; }
+
+/* ===== CERTIFICATE ===== */
+#cert{
+    width:210mm;
+    height:297mm;
+    margin:auto;
+    display:none;
+    position:relative;
+}
+
+#cert img{
+    width:100%;
+    height:100%;
+}
+
+/* ===== TEXT ON IMAGE ===== */
+.txt{
+    position:absolute;
+    color:#000;
+}
+
+/* 🔧 POSITION (image অনুযায়ী adjust করতে পারো) */
+.para{
+    top:110mm;
+    left:30mm;
+    right:30mm;
+    font-size:18px;
+    line-height:35px;
+    text-align:justify;
+}
+
+.verify{
+    bottom:45mm;
+    left:35mm;
+    font-size:18px;
+}
+
+.principal{
+    bottom:45mm;
+    right:35mm;
+    font-size:18px;
+}
+
+.date{
+    bottom:60mm;
+    left:35mm;
+    font-size:17px;
+}
+
+/* ===== PRINT ===== */
+@media print{
+    body{padding:0;background:none;}
+    .form{display:none;}
+    #cert{display:block;}
+}
+</style>
+</head>
+
+<body>
+<div id="login-screen" style="position:fixed; top:0; left:15%; width:75%; height:100%; background:white; z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+  <h3 id="login-title">অনুগ্রহ করে পাসওয়ার্ড দিন</h3>
+  <input type="password" id="pass-input" style="padding:10px; margin-bottom:10px; border-radius:5px; border:1px solid #ccc;" placeholder="পাসওয়ার্ড লিখুন">
+  <button onclick="checkPass()" style="padding:10px 20px; cursor:pointer; background:#28a745; color:white; border:none; border-radius:5px;" id="login-btn">লগইন</button>
+  <p id="error-msg" style="color:red; display:none;">ভুল পাসওয়ার্ড!</p>
+</div>
+
+<script>
+function checkPass() {
+  const input = document.getElementById('pass-input').value;
+  const correctPass = "12345678"; // আপনার পাসওয়ার্ড এখানে লিখুন
+  
+  if (input === correctPass) {
+    document.getElementById('login-screen').style.display = 'none';
+  } else {
+    document.getElementById('error-msg').style.display = 'block';
+  }
+}
+
+// গ্লোবাল ভ্যারিয়েবল
+let currentLanguage = 'english';
+let selectedBanglaFont = 'SolaimanLipi';
+let selectedEnglishFont = 'Arial';
+
+// ফন্ট অপশনস
+const banglaFonts = [
+  {name: 'SolaimanLipi', display: 'সোলাইমান লিপি'},
+  {name: 'Siyam Rupali', display: 'সিয়াম রুপালী'},
+  {name: 'Kalpurush', display: 'কল্পরুশ'},
+  {name: 'Bangla', display: 'বাংলা'},
+  {name: 'Nikosh', display: 'নিকোশ'}
+];
+
+const englishFonts = [
+  {name: 'Arial', display: 'Arial'},
+  {name: 'Times New Roman', display: 'Times New Roman'},
+  {name: 'Calibri', display: 'Calibri'},
+  {name: 'Georgia', display: 'Georgia'},
+  {name: 'Verdana', display: 'Verdana'},
+  {name: 'Tahoma', display: 'Tahoma'}
+];
+
+// ফন্ট সিলেক্ট ড্রপডাউন তৈরি
+function createFontSelectors() {
+  const banglaSelect = document.getElementById('bangla-font-select');
+  const englishSelect = document.getElementById('english-font-select');
+  
+  // বাংলা ফন্ট অপশনস
+  banglaFonts.forEach(font => {
+    const option = document.createElement('option');
+    option.value = font.name;
+    option.textContent = font.display;
+    if (font.name === selectedBanglaFont) option.selected = true;
+    banglaSelect.appendChild(option);
+  });
+  
+  // ইংরেজি ফন্ট অপশনস
+  englishFonts.forEach(font => {
+    const option = document.createElement('option');
+    option.value = font.name;
+    option.textContent = font.display;
+    if (font.name === selectedEnglishFont) option.selected = true;
+    englishSelect.appendChild(option);
+  });
+}
+
+// ফন্ট পরিবর্তন
+function updateFonts() {
+  const banglaFontSelect = document.getElementById('bangla-font-select');
+  const englishFontSelect = document.getElementById('english-font-select');
+  
+  if (banglaFontSelect) selectedBanglaFont = banglaFontSelect.value;
+  if (englishFontSelect) selectedEnglishFont = englishFontSelect.value;
+  
+  // সার্টিফিকেটের ফন্ট আপডেট
+  updateCertificateFont();
+}
+
+// সার্টিফিকেট ফন্ট আপডেট
+function updateCertificateFont() {
+  const isBangla = currentLanguage === 'bangla';
+  const fontFamily = isBangla ? 
+    `'${selectedBanglaFont}', 'SolaimanLipi', 'Siyam Rupali', 'Kalpurush', 'Bangla', sans-serif` :
+    `'${selectedEnglishFont}', Arial, sans-serif`;
+  
+  const txtElements = document.querySelectorAll('#cert .txt');
+  txtElements.forEach(element => {
+    element.style.fontFamily = fontFamily;
+  });
+}
+
+// বাংলা ভাষায় পরিবর্তন ফাংশন
+function changeToBangla() {
+  currentLanguage = 'bangla';
+  
+  // ফর্মের হেডার পরিবর্তন
+  document.querySelector('.form h3').textContent = 'ছাত্রের তথ্য';
+  
+  // ইনপুট ফিল্ডগুলোর প্লেসহোল্ডার বাংলায়
+  document.getElementById('sname').placeholder = 'ছাত্রের নাম';
+  document.getElementById('fname').placeholder = 'পিতার নাম';
+  document.getElementById('mname').placeholder = 'মাতার নাম';
+  document.getElementById('group').placeholder = 'গ্রুপ';
+  document.getElementById('year').placeholder = 'পাসের বছর';
+  document.getElementById('gpa').placeholder = 'জিপিএ';
+  document.getElementById('grade').placeholder = 'গ্রেড (A+)';
+  document.getElementById('roll').placeholder = 'রোল নম্বর';
+  document.getElementById('reg').placeholder = 'রেজিস্ট্রেশন নম্বর';
+  document.getElementById('session').placeholder = 'সেশন';
+  document.getElementById('board').placeholder = 'বোর্ড';
+  document.getElementById('dob').placeholder = 'জন্ম তারিখ (দিন/মাস/বছর)';
+  
+  // বাটনের টেক্সট পরিবর্তন
+  const buttons = document.querySelectorAll('.form button');
+  if (buttons[0]) buttons[0].textContent = 'সার্টিফিকেট তৈরি করুন';
+  if (buttons[1]) buttons[1].textContent = 'প্রিন্ট / পিডিএফ সেভ করুন';
+  
+  // সার্টিফিকেটের টেক্সট বাংলায়
+  document.querySelector('.txt.verify').textContent = 'যাচাইকারী';
+  document.querySelector('.txt.principal').textContent = 'প্রতিষ্ঠান প্রধান';
+  
+  // ফন্ট সিলেক্টর লেবেল বাংলায়
+  document.getElementById('font-label').textContent = 'ফন্ট সিলেক্ট করুন:';
+  document.getElementById('bangla-font-label').style.display = 'block';
+  document.getElementById('english-font-label').style.display = 'none';
+  
+  // ফন্ট সিলেক্টর দেখানো/লুকানো
+  document.getElementById('bangla-font-container').style.display = 'block';
+  document.getElementById('english-font-container').style.display = 'none';
+  
+  // বাটন পরিবর্তন
+  document.getElementById('bangla-btn').style.display = 'none';
+  document.getElementById('english-btn').style.display = 'inline-block';
+  
+  // সার্টিফিকেট ফন্ট আপডেট
+  updateCertificateFont();
+  
+  // ইমেজ আপডেট
+  updateCertificateImage();
+}
+
+// ইংরেজি ভাষায় পরিবর্তন ফাংশন
+function changeToEnglish() {
+  currentLanguage = 'english';
+  
+  // ফর্মের হেডার পরিবর্তন
+  document.querySelector('.form h3').textContent = 'Student Information';
+  
+  // ইনপুট ফিল্ডগুলোর প্লেসহোল্ডার ইংরেজিতে
+  document.getElementById('sname').placeholder = 'Student Name';
+  document.getElementById('fname').placeholder = 'Father\'s Name';
+  document.getElementById('mname').placeholder = 'Mother\'s Name';
+  document.getElementById('group').placeholder = 'Group';
+  document.getElementById('year').placeholder = 'Passing Year';
+  document.getElementById('gpa').placeholder = 'GPA';
+  document.getElementById('grade').placeholder = 'Grade (A+)';
+  document.getElementById('roll').placeholder = 'Roll No';
+  document.getElementById('reg').placeholder = 'Registration No';
+  document.getElementById('session').placeholder = 'Session';
+  document.getElementById('board').placeholder = 'Board';
+  document.getElementById('dob').placeholder = 'Date of Birth (DD/MM/YYYY)';
+  
+  // বাটনের টেক্সট পরিবর্তন
+  const buttons = document.querySelectorAll('.form button');
+  if (buttons[0]) buttons[0].textContent = 'Generate';
+  if (buttons[1]) buttons[1].textContent = 'Print / Save PDF';
+  
+  // সার্টিফিকেটের টেক্সট ইংরেজিতে
+  document.querySelector('.txt.verify').textContent = 'Verified by';
+  document.querySelector('.txt.principal').textContent = 'Principal';
+  
+  // ফন্ট সিলেক্টর লেবেল ইংরেজিতে
+  document.getElementById('font-label').textContent = 'Select Font:';
+  document.getElementById('bangla-font-label').style.display = 'none';
+  document.getElementById('english-font-label').style.display = 'block';
+  
+  // ফন্ট সিলেক্টর দেখানো/লুকানো
+  document.getElementById('bangla-font-container').style.display = 'none';
+  document.getElementById('english-font-container').style.display = 'block';
+  
+  // বাটন পরিবর্তন
+  document.getElementById('english-btn').style.display = 'none';
+  document.getElementById('bangla-btn').style.display = 'inline-block';
+  
+  // সার্টিফিকেট ফন্ট আপডেট
+  updateCertificateFont();
+  
+  // ইমেজ আপডেট
+  updateCertificateImage();
+}
+
+// সার্টিফিকেটের ব্যাকগ্রাউন্ড ইমেজ আপডেট
+function updateCertificateImage() {
+  const certImg = document.querySelector('#cert img');
+  if (certImg) {
+    if (currentLanguage === 'bangla') {
+      certImg.src = 'testimonial-bg-bangla.jpg';
+      certImg.alt = 'Bengali Testimonial Background';
+    } else {
+      certImg.src = 'testimonial-bg-english.jpg';
+      certImg.alt = 'English Testimonial Background';
+    }
+  }
+}
+
+// পেজ লোড হলে ফন্ট সিলেক্টর তৈরি
+document.addEventListener('DOMContentLoaded', function() {
+  createFontSelectors();
+});
+</script>
+
+<!-- ===== FORM ===== -->
+<div class="form">
+    <h3>Student Information</h3>
+    
+    <!-- ভাষা পরিবর্তনের বাটন -->
+    <div style="text-align: right; margin-bottom: 10px;">
+        <button id="bangla-btn" onclick="changeToBangla()" style="width: auto; padding: 5px 10px; background: #007bff; color: white; border: none; border-radius: 3px;">বাংলা</button>
+        <button id="english-btn" onclick="changeToEnglish()" style="width: auto; padding: 5px 10px; background: #6c757d; color: white; border: none; border-radius: 3px; display: none;">English</button>
+    </div>
+
+    <!-- ফন্ট সিলেক্টর -->
+    <div id="font-label" style="margin-top: 10px; font-weight: bold; text-align: left;">Select Font:</div>
+    
+    <!-- বাংলা ফন্ট সিলেক্টর -->
+    <div id="bangla-font-container" style="display: none;">
+        <div id="bangla-font-label" style="font-size: 14px; color: #666; margin-bottom: 5px;">বাংলা ফন্ট:</div>
+        <select id="bangla-font-select" onchange="updateFonts()">
+            <!-- JavaScript দিয়ে অপশনস যুক্ত হবে -->
+        </select>
+    </div>
+    
+    <!-- ইংরেজি ফন্ট সিলেক্টর -->
+    <div id="english-font-container" style="display: block;">
+        <div id="english-font-label" style="font-size: 14px; color: #666; margin-bottom: 5px;">English Font:</div>
+        <select id="english-font-select" onchange="updateFonts()">
+            <!-- JavaScript দিয়ে অপশনস যুক্ত হবে -->
+        </select>
+    </div>
+
+    <input id="sname" placeholder="Student Name">
+    <input id="fname" placeholder="Father's Name">
+    <input id="mname" placeholder="Mother's Name">
+    <input id="group" placeholder="Group">
+    <input id="year" placeholder="Passing Year">
+    <input id="gpa" placeholder="GPA">
+    <input id="grade" placeholder="Grade (A+)">
+    <input id="roll" placeholder="Roll No">
+    <input id="reg" placeholder="Registration No">
+    <input id="session" placeholder="Session">
+    <input id="board" placeholder="Board">
+    <input id="dob" placeholder="Date of Birth (DD/MM/YYYY)">
+    <input id="issue" type="date">
+
+    <button onclick="generate()">Generate</button>
+    <button onclick="window.print()">Print / Save PDF</button>
+</div>
+
+<!-- ===== CERTIFICATE ===== -->
+<div id="cert">
+    <!-- ডিফল্ট ইংরেজি ইমেজ -->
+    <img src="testimonial-bg-english.jpg" alt="English Testimonial Background">
+
+    <div class="txt para" id="d_para"></div>
+
+    <div class="txt date" id="d_date"></div>
+    <div class="txt verify">Verified by</div>
+    <div class="txt principal">Principal</div>
+</div>
+
+<script>
+// তারিখ ফরম্যাট ফাংশন (বাংলা ও ইংরেজি উভয়ের জন্য)
+function formatDate(d, isBangla = false){
+    if (!d) return ''; // তারিখ না থাকলে খালি স্ট্রিং রিটার্ন করবে
+    
+    const date = new Date(d);
+    
+    if (isBangla) {
+        // বাংলা মাসের নাম
+        const banglaMonths = [
+            'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
+            'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
+        ];
+        
+        const day = date.getDate();
+        const month = banglaMonths[date.getMonth()];
+        const year = date.getFullYear();
+        
+        return `${day} ${month} ${year}`;
+    } else {
+        // ইংরেজি তারিখ ফরম্যাট
+        return date.toLocaleDateString('en-GB');
+    }
+}
+
+function generate(){
+    document.getElementById("cert").style.display="block";
+    
+    // বর্তমান ভাষা অনুযায়ী ইমেজ আপডেট
+    updateCertificateImage();
+    
+    // ফন্ট আপডেট
+    updateCertificateFont();
+    
+    // বর্তমান ভাষা চেক করুন
+    const isBangla = currentLanguage === 'bangla';
+    
+    if (isBangla) {
+        // বাংলা টেক্সট
+        d_para.innerHTML =
+        `<b>এই মর্মে প্রত্যয়ন করা যাচ্ছে যে ${sname.value}</b>, পিতার নাম:
+        <b>${fname.value}</b>, মাতার নাম: <b>${mname.value}</b>,
+        এই কলেজের একজন শিক্ষার্থী ছিল। সে
+        <b>উচ্চ মাধ্যমিক সার্টিফিকেট পরীক্ষায়</b> ${year.value} সালে
+        <b>${group.value}</b> বিভাগ থেকে উত্তীর্ণ হয়।
+        তার <b>জিপিএ ${gpa.value}, গ্রেড ${grade.value}</b>,
+        রোল নং: <b>${roll.value}</b>,
+        রেজি নং: <b>${reg.value}</b>,
+        সেশন: <b>${session.value}</b>,
+        বোর্ড: <b>${board.value}</b>,
+        জন্ম তারিখ: <b>${dob.value}</b>।
+        এই কলেজে অধ্যয়নকালে সে রাষ্ট্র বা প্রতিষ্ঠান বিরোধী কোনও কাজে অংশগ্রহণ করেননি।
+        <br><br>
+        <b>আমি তার জীবনের সফলতা ও সমৃদ্ধি কামনা করি।</b>`;
+        
+        // তারিখ নির্ধারণ না করলে শুধু "তারিখ:" দেখাবে
+        const formattedDate = formatDate(issue.value, true);
+        d_date.innerText = "তারিখ: " + formattedDate;
+        
+        // সার্টিফিকেটের বাকি টেক্সট বাংলায়
+        document.querySelector('.txt.verify').textContent = 'যাচাইকারী';
+        document.querySelector('.txt.principal').textContent = 'প্রতিষ্ঠান প্রধান';
+    } else {
+        // ইংরেজি টেক্সট
+        d_para.innerHTML =
+        `<b>This is to certify that ${sname.value}</b>, Father's name:
+        <b>${fname.value}</b>, Mother's name: <b>${mname.value}</b>,
+        was a student of this college. She passed the
+        <b>Higher Secondary Certificate Examination</b> held in the year
+        <b>${year.value}</b> from <b>${group.value}</b> group.
+        She obtained <b>GPA ${gpa.value}, Grade ${grade.value}</b>,
+        bearing Roll No. <b>${roll.value}</b>,
+        Reg. No. <b>${reg.value}</b>,
+        Session <b>${session.value}</b>,
+        Board <b>${board.value}</b>,
+        Date of Birth <b>${dob.value}</b>.
+        While studying in this college, she did not participate in any work
+        subversive of the state or the college.
+        <br><br>
+        <b>I wish her success and prosperity in life.</b>`;
+        
+        // তারিখ নির্ধারণ না করলে শুধু "Date:" দেখাবে
+        const formattedDate = formatDate(issue.value, false);
+        d_date.innerText = "Date: " + formattedDate;
+        
+        // সার্টিফিকেটের বাকি টেক্সট ইংরেজিতে
+        document.querySelector('.txt.verify').textContent = 'Verified by';
+        document.querySelector('.txt.principal').textContent = 'Principal';
+    }
+}
+</script>
+
+</body>
+</html>
